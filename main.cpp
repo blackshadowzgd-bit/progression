@@ -54,11 +54,12 @@ protected:
 
         for (int i = 0; i < count; i++) {
             auto const& level = LEVELS[i];
-            float const top = height - row * i;
+            // row 0 sits at the very bottom of the content, so the list reads top-down
+            float const base = height - row * (i + 1);
 
-            text(level.name, "bigFont.fnt", .65f, top - 13.f);
-            text(fmt::format("by {}  -  ID {}", level.creator, level.id), "chatFont.fnt", .6f, top - 32.f);
-            text(level.date, "goldFont.fnt", .65f, top - 50.f);
+            text(level.name, "bigFont.fnt", .65f, base + 87.f);
+            text(fmt::format("by {}  -  ID {}", level.creator, level.id), "chatFont.fnt", .6f, base + 68.f);
+            text(level.date, "goldFont.fnt", .65f, base + 50.f);
 
             if (i == count - 1) continue;
 
@@ -67,11 +68,11 @@ protected:
             ccColor4F const red = {1.f, .1f, .1f, 1.f};
             auto arrow = CCDrawNode::create();
             CCPoint shaft[] = {
-                {x - 5.f, top - 62.f}, {x + 5.f, top - 62.f},
-                {x + 5.f, top - 78.f}, {x - 5.f, top - 78.f}
+                {x - 5.f, base + 38.f}, {x + 5.f, base + 38.f},
+                {x + 5.f, base + 22.f}, {x - 5.f, base + 22.f}
             };
             CCPoint head[] = {
-                {x - 13.f, top - 78.f}, {x + 13.f, top - 78.f}, {x, top - 94.f}
+                {x - 13.f, base + 22.f}, {x + 13.f, base + 22.f}, {x, base + 6.f}
             };
             arrow->drawPolygon(shaft, 4, red, 0.f, red);
             arrow->drawPolygon(head, 3, red, 0.f, red);
@@ -98,13 +99,12 @@ class $modify(ProgressionCreatorLayer, CreatorLayer) {
     bool init() {
         if (!CreatorLayer::init()) return false;
 
-        // fixed spot: right edge, level with the Search button
         CCNode* sprite = CCSprite::create("button.png"_spr);
         if (!sprite) {
             log::warn("button.png failed to load, using a text button");
             sprite = ButtonSprite::create("CP");
         }
-        float const size = 60.f;
+        float const size = 44.f;
         sprite->setScale(size / sprite->getContentSize().width);
 
         auto button = CCMenuItemSpriteExtra::create(
@@ -112,7 +112,7 @@ class $modify(ProgressionCreatorLayer, CreatorLayer) {
         );
         button->setID("progression-button"_spr);
         auto const win = CCDirector::get()->getWinSize();
-        button->setPosition({win.width - size / 2 - 4.f, win.height / 2 - 90.f});
+        button->setPosition({win.width - size / 2 - 6.f, win.height / 2 - 108.f});
 
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
